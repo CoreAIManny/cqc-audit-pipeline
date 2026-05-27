@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CQC Compliance Audit — {{ agency_name }} (Good)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 2rem; }
+        .header { border-bottom: 4px solid #4caf50; padding-bottom: 1rem; margin-bottom: 2rem; }
+        .rating-badge { display: inline-block; padding: 0.5rem 1rem; background: #4caf50; color: white; font-weight: bold; border-radius: 4px; }
+        .positive { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 1rem; margin: 1rem 0; }
+        .attention { background: #fff3e0; border-left: 4px solid #ff9800; padding: 1rem; margin: 1rem 0; }
+        .aspiration { background: #e3f2fd; border-left: 4px solid #1976d2; padding: 1rem; margin: 1rem 0; }
+        h1 { color: #1a1a1a; }
+        h2 { color: #2e7d32; border-bottom: 1px solid #eee; padding-bottom: 0.5rem; }
+        h3 { color: #555; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f5f5f5; }
+        .risk-high { color: #d32f2f; font-weight: bold; }
+        .risk-medium { color: #ff9800; }
+        .risk-low { color: #4caf50; }
+        .footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #eee; font-size: 0.85rem; color: #777; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>CQC Compliance Audit Report</h1>
+    <p><strong>Agency:</strong> {{ agency_name }}</p>
+    <p><strong>CQC Location ID:</strong> {{ location_id }}</p>
+    <p><strong>Date:</strong> {{ generated_date }}</p>
+    <p><strong>Overall Rating:</strong> <span class="rating-badge">{{ overall_rating }}</span></p>
+</div>
+
+<div class="positive">
+    <h3>Current Position: Good</h3>
+    <p>{{ agency_name }} holds a <strong>Good</strong> rating from the CQC. This report identifies
+    opportunities to maintain this rating and areas where the service could aspire to
+    <strong>Outstanding</strong>.</p>
+</div>
+
+<h2>Executive Summary</h2>
+<p>This audit reviewed CQC inspection data, Companies House filings, and the agency website.
+{{ risk_summary.total_risks }} risk indicator(s) were identified, primarily at medium or low severity.
+The service demonstrates solid foundations across the CORE framework.</p>
+
+<h2>CQC Rating Overview</h2>
+<table>
+    <tr><th>Domain</th><th>Rating</th><th>Notes</th></tr>
+    {% for finding in domain_findings %}
+    <tr>
+        <td>{{ finding.domain }}</td>
+        <td>{{ finding.rating }}</td>
+        <td>
+            {% if finding.breach_count > 0 %}
+                {{ finding.breach_count }} breach(es) — attention needed
+            {% elif finding.improvements_required %}
+                Minor improvements noted
+            {% else %}
+                Meeting requirements
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>CORE Framework Analysis</h2>
+{% for finding in domain_findings %}
+<h3>{{ finding.domain }} — {{ finding.rating }}</h3>
+
+{% if finding.inspector_quotes %}
+<blockquote>
+{% for quote in finding.inspector_quotes %}
+    <p>"{{ quote.text }}"</p>
+{% endfor %}
+</blockquote>
+{% endif %}
+
+{% if finding.breaches %}
+<div class="attention">
+    <strong>Regulation Breaches:</strong>
+    <ul>
+    {% for breach in finding.breaches %}
+        <li><strong>{{ breach.regulation }}</strong>: {{ breach.description }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if finding.improvements_required %}
+<div class="attention">
+    <strong>Areas for Improvement:</strong>
+    <ul>
+    {% for improvement in finding.improvements_required %}
+        <li>{{ improvement.description }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endfor %}
+
+<h2>Financial Health Assessment</h2>
+{% if company_number %}
+<table>
+    <tr><td><strong>Company</strong></td><td>{{ company_name }} ({{ company_number }})</td></tr>
+    <tr><td><strong>Status</strong></td><td>{{ company_status }}</td></tr>
+    <tr><td><strong>Turnover</strong></td><td>{{ turnover }}</td></tr>
+    <tr><td><strong>Net Assets</strong></td><td>{{ net_assets }}</td></tr>
+    <tr><td><strong>Health Score</strong></td><td>{{ financial_health_score }}/5 — {{ financial_summary }}</td></tr>
+</table>
+
+{% if financial_risk_flags %}
+<div class="attention">
+    <strong>Financial Notes:</strong>
+    <ul>
+    {% for flag in financial_risk_flags %}
+        <li>{{ flag }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% else %}
+<p>Companies House data not available for this provider.</p>
+{% endif %}
+
+{% if contradictions %}
+<h2>Website Contradiction Analysis</h2>
+<div class="attention">
+    <ul>
+    {% for c in contradictions %}
+        <li><span class="risk-{{ c.severity }}">{{ c.severity|upper }}</span>: {{ c.detail }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<h2>Risk Assessment</h2>
+<table>
+    <tr><th>Severity</th><th>Count</th></tr>
+    <tr><td class="risk-high">High</td><td>{{ risk_summary.high }}</td></tr>
+    <tr><td class="risk-medium">Medium</td><td>{{ risk_summary.medium }}</td></tr>
+    <tr><td class="risk-low">Low</td><td>{{ risk_summary.low }}</td></tr>
+</table>
+
+<h2>Recommendations</h2>
+<h3>Maintaining Good Rating</h3>
+<div class="positive">
+    <ul>
+        <li>Continue regular internal quality audits against CORE framework</li>
+        <li>Maintain up-to-date care plans with evidence of person-centred approach</li>
+        <li>Keep staff training records current and accessible</li>
+        <li>Address any breaches or improvement areas noted above promptly</li>
+    </ul>
+</div>
+
+<h3>Pathway to Outstanding</h3>
+<div class="aspiration">
+    <p>To achieve an <strong>Outstanding</strong> rating, CQC looks for evidence that the service
+    goes above and beyond. Consider the following:</p>
+    <ul>
+        <li><strong>Innovation:</strong> Implement creative approaches to care delivery</li>
+        <li><strong>Best Practice:</strong> Share learnings with other providers in your area</li>
+        <li><strong>Exceptional Outcomes:</strong> Document how your care leads to measurably better outcomes</li>
+        <li><strong>Culture:</strong> Evidence a strong, positive, person-centred culture throughout</li>
+        <li><strong>Co-production:</strong> Involve service users in service design and improvement</li>
+        <li><strong>Leadership:</strong> Demonstrate visible, compassionate, and effective leadership at all levels</li>
+    </ul>
+</div>
+
+<div class="footer">
+    <p>Report generated by {{ company_name }} on {{ generated_date }}.</p>
+    <p>This audit is based on publicly available CQC inspection data and Companies House filings.
+    It is intended as a compliance support tool and does not constitute legal advice.</p>
+    <p>Contact: {{ contact_email }} | {{ booking_url }}</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CQC Compliance Audit — {{ agency_name }} (Inadequate)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 2rem; }
+        .header { border-bottom: 4px solid #d32f2f; padding-bottom: 1rem; margin-bottom: 2rem; }
+        .rating-badge { display: inline-block; padding: 0.5rem 1rem; background: #d32f2f; color: white; font-weight: bold; border-radius: 4px; }
+        .urgent { background: #fff3e0; border-left: 4px solid #ff9800; padding: 1rem; margin: 1rem 0; }
+        .critical { background: #ffebee; border-left: 4px solid #d32f2f; padding: 1rem; margin: 1rem 0; }
+        h1 { color: #1a1a1a; }
+        h2 { color: #d32f2f; border-bottom: 1px solid #eee; padding-bottom: 0.5rem; }
+        h3 { color: #555; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f5f5f5; }
+        .risk-high { color: #d32f2f; font-weight: bold; }
+        .risk-medium { color: #ff9800; }
+        .risk-low { color: #4caf50; }
+        .footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px solid #eee; font-size: 0.85rem; color: #777; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>CQC Compliance Audit Report</h1>
+    <p><strong>Agency:</strong> {{ agency_name }}</p>
+    <p><strong>CQC Location ID:</strong> {{ location_id }}</p>
+    <p><strong>Date:</strong> {{ generated_date }}</p>
+    <p><strong>Overall Rating:</strong> <span class="rating-badge">{{ overall_rating }}</span></p>
+</div>
+
+<div class="critical">
+    <h3>URGENT: Immediate Action Required</h3>
+    <p>{{ agency_name }} has received an <strong>Inadequate</strong> rating from the Care Quality Commission.
+    This means the service is performing badly and CQC has taken or will take enforcement action.
+    Immediate remediation is required to avoid potential service closure.</p>
+</div>
+
+<h2>Executive Summary</h2>
+<p>This audit identifies <strong>{{ total_breaches }} regulation breach(es)</strong> across the CQC CORE
+framework. {{ risk_summary.critical }} critical and {{ risk_summary.high }} high-severity risks require
+immediate attention.</p>
+
+{% if critical_risks %}
+<div class="critical">
+    <h3>Critical Risks</h3>
+    <ul>
+    {% for risk in critical_risks %}
+        <li><strong>{{ risk.source }}:</strong> {{ risk.detail }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<h2>CQC Rating Overview</h2>
+<table>
+    <tr><th>Domain</th><th>Rating</th><th>Breaches</th></tr>
+    {% for finding in domain_findings %}
+    <tr>
+        <td>{{ finding.domain }}</td>
+        <td>{{ finding.rating }}</td>
+        <td>{{ finding.breach_count }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>CORE Framework Analysis</h2>
+{% for finding in domain_findings %}
+<h3>{{ finding.domain }} — {{ finding.rating }}</h3>
+
+{% if finding.breaches %}
+<div class="critical">
+    <strong>Regulation Breaches:</strong>
+    <ul>
+    {% for breach in finding.breaches %}
+        <li><strong>{{ breach.regulation }}</strong>: {{ breach.description }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if finding.inspector_quotes %}
+<blockquote>
+{% for quote in finding.inspector_quotes %}
+    <p>"{{ quote.text }}"</p>
+{% endfor %}
+</blockquote>
+{% endif %}
+
+{% if finding.improvements_required %}
+<div class="urgent">
+    <strong>Areas Requiring Improvement:</strong>
+    <ul>
+    {% for improvement in finding.improvements_required %}
+        <li>{{ improvement.description }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endfor %}
+
+<h2>Financial Health Assessment</h2>
+{% if company_number %}
+<table>
+    <tr><td><strong>Company</strong></td><td>{{ company_name }} ({{ company_number }})</td></tr>
+    <tr><td><strong>Status</strong></td><td>{{ company_status }}</td></tr>
+    <tr><td><strong>Turnover</strong></td><td>{{ turnover }}</td></tr>
+    <tr><td><strong>Net Profit</strong></td><td>{{ net_profit }}</td></tr>
+    <tr><td><strong>Net Assets</strong></td><td>{{ net_assets }}</td></tr>
+    <tr><td><strong>Health Score</strong></td><td>{{ financial_health_score }}/5</td></tr>
+</table>
+
+{% if financial_risk_flags %}
+<div class="urgent">
+    <strong>Financial Risk Flags:</strong>
+    <ul>
+    {% for flag in financial_risk_flags %}
+        <li>{{ flag }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% else %}
+<p>Companies House data not available for this provider.</p>
+{% endif %}
+
+{% if contradictions %}
+<h2>Website Contradiction Analysis</h2>
+<div class="urgent">
+    <strong>{{ contradictions|length }} contradiction(s) detected between agency website and CQC data:</strong>
+    <ul>
+    {% for c in contradictions %}
+        <li><span class="risk-{{ c.severity }}">{{ c.severity|upper }}</span>: {{ c.detail }}</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<h2>Risk Assessment</h2>
+<table>
+    <tr><th>Severity</th><th>Count</th></tr>
+    <tr><td class="risk-high">Critical</td><td>{{ risk_summary.critical }}</td></tr>
+    <tr><td class="risk-high">High</td><td>{{ risk_summary.high }}</td></tr>
+    <tr><td class="risk-medium">Medium</td><td>{{ risk_summary.medium }}</td></tr>
+    <tr><td class="risk-low">Low</td><td>{{ risk_summary.low }}</td></tr>
+</table>
+
+<h2>Recommendations</h2>
+<div class="critical">
+    <h3>Immediate Actions (Within 48 Hours)</h3>
+    <ol>
+        <li>Address all regulation breaches identified in this report</li>
+        <li>Review and update all care plans for current service users</li>
+        <li>Conduct emergency staff competency assessments</li>
+        <li>Implement incident reporting and safeguarding reviews</li>
+    </ol>
+</div>
+
+<div class="urgent">
+    <h3>Short-Term Actions (Within 30 Days)</h3>
+    <ol>
+        <li>Develop a comprehensive improvement action plan</li>
+        <li>Implement robust governance and quality monitoring systems</li>
+        <li>Review recruitment, training, and supervision processes</li>
+        <li>Engage with CQC regarding improvement timeline</li>
+        <li>Consider appointing an interim compliance manager</li>
+    </ol>
+</div>
+
+<div class="footer">
+    <p>Report generated by {{ company_name }} on {{ generated_date }}.</p>
+    <p>This audit is based on publicly available CQC inspection data and Companies House filings.
+    It is intended as a compliance support tool and does not constitute legal advice.</p>
+    <p>Contact: {{ contact_email }} | {{ booking_url }}</p>
+</div>
+
+</body>
+</html>
